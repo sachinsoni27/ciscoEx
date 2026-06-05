@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>VUBuddy & Study Assistant</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="container">
+  <!-- Tab Navigation -->
+  <div class="tab-nav">
+    <button id="navBtnDashboard" class="tab-btn active">Dashboard</button>
+    <button id="navBtnCalendar" class="tab-btn">To-Do Calendar</button>
+  </div>
+
+  <!-- Dashboard Tab Content -->
+  <div id="tabDashboard" class="tab-content active">
+    <h1>🔥 VUBuddy & Study Assistant</h1>
+
+    <div class="section">
+      <label for="apiKey">API Key (OpenAI / Grok)</label>
+      <input type="password" id="apiKey" placeholder="sk-... or xai-..." />
+    </div>
+
+    <div class="section">
+      <label for="courseId">Course ID (Optional - auto-detected)</label>
+      <input type="text" id="courseId" placeholder="e.g. CS101" />
+    </div>
+
+    <div class="grid-two-cols">
+      <div class="card">
+        <h3>⚡ LMS Features</h3>
+        <div class="checkbox-group">
+          <label><input type="checkbox" id="firewallBypass" checked /> Firewall Bypass</label>
+          <label><input type="checkbox" id="quizSolver" checked /> AI Quiz Solver</label>
+          <label><input type="checkbox" id="autoSkip" checked /> Auto-Skip Lectures</label>
+          <label><input type="checkbox" id="netacadSupport" checked /> NetAcad Support</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🎨 Visuals & Flow</h3>
+        <div class="checkbox-group">
+          <label><input type="checkbox" id="darkMode" /> Dark Mode</label>
+          <label><input type="checkbox" id="budifyTheme" /> Budify Theme</label>
+          <label><input type="checkbox" id="autoSubmit" checked /> Click Page Elements</label>
+          <label><input type="checkbox" id="continuousMode" checked /> Continuous Mode</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card full-width">
+    <h3>🚀 Actions</h3>
+    <div class="button-grid">
+      <button id="runBtn" class="btn primary" style="grid-column: span 2;">▶ Start Auto-Completion</button>
+      <button id="visualSolveBtn" class="btn vision" style="grid-column: span 2;">📸 Visual Solve (AI sees screen)</button>
+      <button id="solveQuizBtn" class="btn">Solve Current Quiz</button>
+      <button id="copyNetacadBtn" class="btn">Copy NetAcad Quiz</button>
+      <button id="skipAllBtn" class="btn">Skip All Lectures</button>
+      <button id="markAllViewed" class="btn">Mark All Viewed</button>
+    </div>
+    <div style="margin-top: 8px; display: flex; gap: 8px;">
+      <button id="certBtn" class="btn accent" style="flex: 2;">🏆 Generate Study Summary</button>
+      <button id="saveBtn" class="btn" style="flex: 1;">Save Settings</button>
+    </div>
+  </div>
+
+    <div class="section">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <label>Status & Log</label>
+        <button id="resetBtn" class="btn small">↺ Reset Progress</button>
+      </div>
+      <div class="progress-bar"><div id="progressFill"></div></div>
+      <div id="stats" class="stats">
+        <span>Page: <strong id="currentPage">0</strong>/<strong id="totalPages">?</strong></span>
+        <span>Tasks: <strong id="tasksDone">0</strong>/<strong id="tasksTotal">0</strong></span>
+        <span id="certStatus"></span>
+      </div>
+      <div id="log" class="log"></div>
+    </div>
+  </div>
+
+  <!-- Calendar Tab Content -->
+  <div id="tabCalendar" class="tab-content">
+    <h1>🗓️ Activity To-Do Calendar</h1>
+    
+    <div class="card full-width calendar-container">
+      <div class="calendar-header">
+        <button id="calPrevMonth" class="btn small">&lt;</button>
+        <span id="calMonthTitle" class="calendar-month-title">June 2026</span>
+        <button id="calNextMonth" class="btn small">&gt;</button>
+      </div>
+      
+      <!-- Days of Week -->
+      <div class="calendar-weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      
+      <!-- Calendar Grid -->
+      <div id="calendarGrid" class="calendar-grid"></div>
+    </div>
+
+    <!-- Calendar Sync & Legend Card -->
+    <div class="card full-width">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+        <h3>📌 Event Legend & Controls</h3>
+        <button id="syncCalBtn" class="btn small primary">🔄 Sync VULMS Events</button>
+      </div>
+      <div class="legend-container">
+        <span class="legend-item"><span class="dot quiz"></span>Quiz</span>
+        <span class="legend-item"><span class="dot assignment"></span>Assignment</span>
+        <span class="legend-item"><span class="dot gdb"></span>GDB</span>
+        <span class="legend-item"><span class="dot result"></span>Result</span>
+        <span class="legend-item"><span class="dot fee"></span>Fee Deadline</span>
+      </div>
+    </div>
+
+    <!-- Clicked Day Events list -->
+    <div class="section">
+      <label>Events for Selected Day</label>
+      <div id="calendarEventsList" class="calendar-events-list">
+        <div class="no-events">Click a highlighted day in the calendar to view events.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Alt+Shift+C = Run | Alt+Shift+G = Summary</span>
+    <button id="clearLogBtn" class="btn small">Clear</button>
+  </footer>
+</div>
+<script src="popup.js"></script>
+</body>
+</html>

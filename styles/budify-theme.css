@@ -1,0 +1,28 @@
+/* VUBuddy Budify Theme Stylesheet */
+body.vubuddy-budify-theme {
+  --vubuddy-primary: #667eea;
+  --vubuddy-secondary: #764ba2;
+  --vubuddy-bg: #1a1a2e;
+  --vubuddy-card: #16213e;
+  --vubuddy-text: #e0e0e0;
+  
+  background-color: var(--vubuddy-bg) !important;
+  color: var(--vubuddy-text) !important;
+  background-image: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%) !important;
+}
+
+.vubuddy-budify-theme .card,
+.vubuddy-budify-theme div[class*="card"],
+.vubuddy-budify-theme .feature-card {
+  background-color: var(--vubuddy-card) !important;
+  color: var(--vubuddy-text) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.vubuddy-budify-theme button,
+.vubuddy-budify-theme .btn {
+  background: linear-gradient(135deg, var(--vubuddy-primary) 0%, var(--vubuddy-secondary) 100%) !important;
+  color: white !important;
+  border: none !important;
+}

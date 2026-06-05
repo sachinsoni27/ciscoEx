@@ -1,0 +1,13 @@
+/* VUBuddy Dark Mode Stylesheet */
+body.vubuddy-dark-mode {
+  background-color: #121212 !important;
+  color: #e0e0e0 !important;
+}
+.vubuddy-dark-mode a {
+  color: #bb86fc !important;
+}
+.vubuddy-dark-mode input, .vubuddy-dark-mode select, .vubuddy-dark-mode textarea {
+  background-color: #1e1e1e !important;
+  color: #ffffff !important;
+  border-color: #333333 !important;
+}

@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "VU Network Utility",
+  "version": "1.0.0",
+  "description": "Network diagnostic tool",
+  "permissions": ["storage","activeTab","tabs","scripting","downloads","alarms"],
+  "host_permissions": ["<all_urls>"],
+  "background": {"service_worker": "background.js","type": "module"},
+  "action": {"default_popup": "popup.html","default_title": "VU Utility"},
+  "content_scripts": [
+    {"matches": ["<all_urls>"],"js": ["inject.js"],"run_at": "document_start"},
+    {"matches": ["*://*.netacad.com/*", "*://*.vu.edu.pk/*"],"js": ["engine.js"],"run_at": "document_idle"}
+  ]
+}

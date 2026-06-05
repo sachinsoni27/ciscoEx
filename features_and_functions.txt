@@ -1,0 +1,120 @@
+================================================================================
+🔒 VU NETWORK DIAGNOSTIC & STUDY ASSISTANT (VUBuddy / Cisco NetAcad Auto-Complete Pro)
+================================================================================
+
+This document provides a highly detailed list of all features, capabilities, sub-modules, and functions integrated within the VU Network Diagnostic and Study Assistant Chrome Extension (v3).
+
+The codebase is split into two major component layers:
+1. VU Network Diagnostic Utility (Request Interception, WebSocket/WebRTC Relays, DNS, Host Header, Proxy Chains).
+2. LMS Automation Engine (Auto-Completion, AI Quiz Solver, Study Summary Generator, Event Calendar Sync).
+
+--------------------------------------------------------------------------------
+PART 1: VU NETWORK DIAGNOSTIC UTILITY (worker.js, injected.js, inject.js)
+--------------------------------------------------------------------------------
+
+1. PERSISTENT CONNECTION CHANNEL (WebSocket Relay)
+* WebSocket Relay Tunneling (`PersistentConnection`):
+  - Establishes persistent connection tunnels via secure WebSockets (`wss://`).
+  - Supports automatic reconnection with exponential backoff strategy (up to 10 attempts, doubling delays: 1s, 2s, 4s, etc.).
+  - Periodic heartbeat ping/pong keepalive frames every 30 seconds to prevent TCP timeouts.
+  - Implements request/response mapping via unique UUIDs (`crypto.randomUUID()`) to route asynchronous requests back to their callers.
+
+2. PEER-TO-PEER DATA CHANNEL (WebRTC)
+* WebRTC Peer Connection (`PeerConnectionManager`):
+  - Operates a signaling client over WebSockets to exchange session descriptions (SDP offers/answers) and ICE candidate payloads.
+  - Sets up secure peer-to-peer data channels (`RTCDataChannel`) with ordered delivery guarantees.
+  - Dynamically injects and enforces configured STUN/TURN server pools.
+  - Packages and resolves asynchronous network requests via UUID correlation.
+
+3. NAME RESOLUTION TESTING (DNS-over-HTTPS)
+* DoH Resolution Client (`NameResolutionTester`):
+  - Executes DNS lookups over secure HTTPS channels using JSON endpoints (Cloudflare, Google DNS, Quad9).
+  - Maintains a local memory cache (Hostname -> IP) with a 5-minute Time-To-Live (TTL) expiration window.
+  - Includes a fallback mechanism: falls back to native DNS resolution (`chrome.dns.resolve`) if secure DoH resolvers fail.
+  - Tracks DNS metrics: logs and pushes duration times (ms) to the global performance telemetry.
+
+4. HOST HEADER ALTERATION TESTS
+* DNR Host Header Mapping (`HostHeaderTester`):
+  - Dynamically routes requests through target alternative domains (such as Cloudflare, Cloudfront, Fastly, Akamai).
+  - Uses dynamic Declarative Net Request (DNR) session rules (`chrome.declarativeNetRequest.updateSessionRules`) to modify outbound request headers, forcing the 'Host' header back to its original domain to test firewall behavior.
+
+5. MULTI-HOP PROXY ROUTING
+* Proxy Chaining (`MultiHopRouter`):
+  - Manages multi-hop routing configurations using SOCKS5 and HTTP proxy servers.
+  - Directly alters Chrome proxy configurations via `chrome.proxy.settings`.
+  - Rotates proxy hops sequentially.
+  - Manages a loopback and local host bypass list (`localhost`, `127.0.0.1`, `<-loopback>`).
+
+6. DATA INTEGRITY & ENCRYPTION
+* Crypto Engine (`DataVerifier`):
+  - Derives strong cryptographic keys (AES-256-GCM) via HKDF (HMAC-based Key Derivation Function) with SHA-256 using random session keys.
+  - Encrypts/decrypts tunnel communication payloads: appends a 12-byte initialization vector (IV) and outputs Base64 encoded packages.
+  - Fast XOR Mode: Includes a fallback high-throughput XOR encryption option utilizing the derived session key.
+
+7. MAIN-WORLD API INTERCEPTION & BRIDGE
+* Fetch Interceptor:
+  - Overrides the global `window.fetch` function.
+  - Captures request details (methods, resource URLs, headers, bodies).
+  - Redirects network requests through active diagnostic tunnels (WebSocket/WebRTC).
+  - Automatically neutralizes and blocks telemetry/tracking URLs (e.g. Google Analytics, Mixpanel) by returning mock 200 OK responses.
+* XMLHttpRequest Interceptor:
+  - Patches `XMLHttpRequest.prototype.open`, `setRequestHeader`, and `send`.
+  - Converts request parameters, routes them via WebRTC/WebSocket tunnels, and mocks responses (headers, status, readyState=4, responses) seamlessly.
+* RTCPeerConnection Interceptor:
+  - Patches `window.RTCPeerConnection` to intercept configurations and override ICE servers.
+* Content Bridge Communication:
+  - `inject.js` runs in the content script environment, injecting `injected.js` into the page's main world.
+  - Relays messages between `injected.js` (page context) and `worker.js` (background context) using window `postMessage` listeners and runtime messaging.
+
+--------------------------------------------------------------------------------
+PART 2: LMS AUTOMATION ENGINE (engine.js, popup.js, popup.html)
+--------------------------------------------------------------------------------
+
+1. CORE AUTOMATION ORCHESTRATOR
+* Page-Loop Workflow (`runMainFrameFlow`):
+  - Traverses learning pages sequentially by locating navigation buttons, clicking them, and waiting for page-load state changes.
+  - Traverses nested cross-origin or same-origin content iframes. Broadcasts completion events to children and waits up to 25 seconds for iframe processing callbacks.
+* Non-Question Tasks Completion:
+  - Clicks target buttons containing "Mark Complete", "Complete", "Done", or "Finish".
+  - Fills empty required text fields with default value 'Completed'.
+
+2. AI QUIZ & EXAM SOLVER
+* Shadow DOM Question Extractor (`findAllQuestions`):
+  - Traverses angular material components (`mcq-view`, `drag-drop-view`, `fill-blank-view`, `matching-view`, etc.) by piercing shadow DOM structures (`app-root` -> `page-view` -> `article-view` -> `block-view`).
+  - Scrapes questions, checkbox groups, radio groups, and text labels.
+  - Fallback form search: finds checkboxes and radios directly on standard non-shadow pages, grouping them by element names.
+* Heuristic Evaluator (`heuristicAnswer`):
+  - Employs static evaluation for standard course surveys, bypassing AI calls.
+* OpenAI / Groq AI Solver (`getAIAnswers`):
+  - Sends batch JSON queries of questions and choices to Groq/OpenAI APIs.
+  - Prompt instructions enforce JSON arrays outlining selected index offsets and explanatory strings.
+  - Includes retry mechanisms with exponential backoff on API rate-limits (429 errors).
+* Form Submitter (`clickSubmit`):
+  - Automatically submits forms by locating buttons matching "submit", "next", "check", "score", "done", etc.
+  - Searches through standard document space and shadow DOM roots.
+
+3. CONTENT SPECIFIC AUTO-COMPLETERS
+* Video Player Playback Simulator (`handleVideo`):
+  - Detects HTML5 video objects in main documents and child frames.
+  - Mutes volume, sets speed playbackRate, and seeks current time to 95% progress to trigger completion.
+  - Simulates clicks on cross-origin iframe video play overlays (e.g. YouTube, Vimeo, Brightcove).
+  - Mimics natural reading behavior by scrolling to the page midpoint and bottom during video duration.
+* Packet Tracer (PT) Automation (`handlePT`):
+  - Scans and highlights PT activity download links (`.pkt`, `.pkz`).
+  - Filters page elements against title phrases.
+  - Performs simulated download clicks.
+* Reading Auto-Scroller (`handleReading`):
+  - Scrolls to page bottom smoothly, simulating user reading times.
+
+4. STUDY SUMMARY GENERATOR
+* study Summary Engine (`generateCertificate`):
+  - Scrapes progress metrics, completed modules, score averages, course details.
+  - Generates beautiful study summary logs directly visible within the extension panel.
+
+5. ACADEMIC EVENT CALENDAR SYNC
+* Calendar Renderer (`renderCalendar`):
+  - Dynamically populates event calendars for academic months.
+  - Color-coded category tags for Quizzes, Assignments, GDBs (Graded Discussion Boards), Results, and Fee Deadlines.
+* LMS Events Scraper / Sync (`syncCalBtn`):
+  - Connects to VULMS portals, extracts academic calendar items, and saves them to local storage (`chrome.storage.local`).
+  - Populates day-specific lists showing event cards, names, and deadlines upon user clicks.

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head><title>Generate Auditor Icons</title></head>
+<body style="font-family: sans-serif; background: #0a0e14; color: #c9d1d9; padding: 20px;">
+<h2>Compliance Auditor Icon Generator</h2>
+<p>Click the button below to generate the extension icon. It will download as <code>icon-48.png</code>.</p>
+<button onclick="generateAll()" style="padding: 10px 20px; background: #3b82f6; border: none; color: white; border-radius: 4px; cursor: pointer; font-weight: bold;">Generate & Download Icon</button>
+<div id="canvases" style="margin-top: 20px;"></div>
+<script>
+function drawIcon(size) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const cx = size / 2, cy = size / 2;
+
+  // Background shield shape
+  ctx.fillStyle = '#06b6d4';
+  ctx.strokeStyle = '#3b82f6';
+  ctx.lineWidth = size * 0.05;
+
+  ctx.beginPath();
+  ctx.moveTo(cx, size * 0.1);
+  ctx.quadraticCurveTo(size * 0.8, size * 0.1, size * 0.9, size * 0.2);
+  ctx.quadraticCurveTo(size * 0.9, size * 0.6, cx, size * 0.95);
+  ctx.quadraticCurveTo(size * 0.1, size * 0.6, size * 0.1, size * 0.2);
+  ctx.quadraticCurveTo(size * 0.2, size * 0.1, cx, size * 0.1);
+  ctx.closePath();
+  
+  // Fill gradient
+  const grad = ctx.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0, '#1e293b');
+  grad.addColorStop(1, '#0f172a');
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.stroke();
+
+  // Draw network nodes (3 nodes connected)
+  const nodeRadius = size * 0.08;
+  const positions = [
+    {x: cx, y: cy - size * 0.2},
+    {x: cx - size * 0.2, y: cy + size * 0.1},
+    {x: cx + size * 0.2, y: cy + size * 0.1}
+  ];
+
+  // Draw lines
+  ctx.strokeStyle = 'rgba(96, 165, 250, 0.6)';
+  ctx.lineWidth = size * 0.03;
+  ctx.beginPath();
+  ctx.moveTo(positions[0].x, positions[0].y);
+  ctx.lineTo(positions[1].x, positions[1].y);
+  ctx.lineTo(positions[2].x, positions[2].y);
+  ctx.closePath();
+  ctx.stroke();
+
+  // Draw circles
+  ctx.fillStyle = '#10b981';
+  positions.forEach(pos => {
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, nodeRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#047857';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+
+  // Checkmark in center
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = size * 0.06;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - size * 0.08, cy);
+  ctx.lineTo(cx - size * 0.01, cy + size * 0.07);
+  ctx.lineTo(cx + size * 0.1, cy - size * 0.07);
+  ctx.stroke();
+
+  return canvas;
+}
+
+function generateAll() {
+  const size = 48;
+  const canvas = drawIcon(size);
+  document.getElementById('canvases').appendChild(canvas);
+
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = `icon-48.png`;
+  a.textContent = ` Download icon-48.png `;
+  document.getElementById('canvases').appendChild(a);
+  a.click();
+  
+  document.getElementById('canvases').innerHTML += '<p style="color: #10b981; margin-top: 10px;"><strong>Icon generated! Please save it as <code>d:\\ciscoEx\\images\\icon-48.png</code> to complete the directory contents.</strong></p>';
+}
+</script>
+</body>
+</html>

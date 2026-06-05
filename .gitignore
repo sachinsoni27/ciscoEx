@@ -1,0 +1,12 @@
+# Credentials & Config
+.env
+*.key
+*.token
+xai_key.txt
+openai_key.txt
+
+# System Files
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
